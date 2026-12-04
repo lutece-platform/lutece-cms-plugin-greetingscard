@@ -51,15 +51,15 @@ import java.util.Random;
 public final class GreetingsCardDAO implements IGreetingsCardDAO
 {
 	// Constants
-	private static final String SQL_QUERY_SELECT = "SELECT id_gc, sender_name, sender_email, recipient_email, message, message2, date, id_gct, status, is_copy, notify_user FROM greetings_card WHERE id_gc = ?";
-	private static final String SQL_QUERY_INSERT = "INSERT INTO greetings_card ( id_gc, sender_name, sender_email, recipient_email, message, message2, date, sender_ip, id_gct, status, is_copy, notify_user, domain_name ) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )";
+	private static final String SQL_QUERY_SELECT = "SELECT id_gc, sender_name, sender_firstname, sender_direction, sender_email, recipient_email, message, message2, date, id_gct, status, is_copy, notify_user FROM greetings_card WHERE id_gc = ?";
+	private static final String SQL_QUERY_INSERT = "INSERT INTO greetings_card ( id_gc, sender_name, sender_firstname, sender_direction, sender_email, recipient_email, message, message2, date, sender_ip, id_gct, status, is_copy, notify_user, domain_name ) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )";
 	private static final String SQL_QUERY_DELETE = "DELETE FROM greetings_card WHERE id_gc = ?";
 	private static final String SQL_QUERY_DELETE_LIST = "DELETE FROM greetings_card WHERE id_gc in ( ";
-	private static final String SQL_QUERY_UPDATE = "UPDATE greetings_card SET id_gc = ?, sender_name = ?, sender_email = ?, recipient_email = ?, message = ?, message2 = ?, date = ?, id_gct = ?, sender_ip = ?, status = ?, is_copy = ?, notify_user = ?, domain_name = ? WHERE id_gc = ?";
+	private static final String SQL_QUERY_UPDATE = "UPDATE greetings_card SET id_gc = ?, sender_name = ?, sender_firstname = ?, sender_direction = ?, sender_email = ?, recipient_email = ?, message = ?, message2 = ?, date = ?, id_gct = ?, sender_ip = ?, status = ?, is_copy = ?, notify_user = ?, domain_name = ? WHERE id_gc = ?";
 	private static final String SQL_QUERY_NEW_PRIMARY_KEY = "SELECT id_gc FROM greetings_card WHERE id_gc = ?";
-	private static final String SQL_QUERY_FIND_BY_ID = "SELECT id_gc, sender_name, sender_email, recipient_email, date, id_gct, status, is_copy, notify_user FROM greetings_card WHERE id_gct = ?";
-	private static final String SQL_QUERY_FIND_ALL = "SELECT id_gc, sender_name, sender_email, recipient_email, message, message2, date, id_gct, status, is_copy, notify_user FROM greetings_card ";
-	private static final String SQL_QUERY_FIND_RED_CARD_FOR_NOTIFICATION = "SELECT id_gc, sender_name, sender_email, recipient_email, message, message2, date, id_gct, status, is_copy, notify_user FROM greetings_card WHERE status = ? AND notify_user = 1";
+	private static final String SQL_QUERY_FIND_BY_ID = "SELECT id_gc, sender_name, sender_firstname, sender_direction, sender_email, recipient_email, date, id_gct, status, is_copy, notify_user FROM greetings_card WHERE id_gct = ?";
+	private static final String SQL_QUERY_FIND_ALL = "SELECT id_gc, sender_name, sender_firstname, sender_direction, sender_email, recipient_email, message, message2, date, id_gct, status, is_copy, notify_user FROM greetings_card ";
+	private static final String SQL_QUERY_FIND_RED_CARD_FOR_NOTIFICATION = "SELECT id_gc, sender_name, sender_firstname, sender_direction, sender_email, recipient_email, message, message2, date, id_gct, status, is_copy, notify_user FROM greetings_card WHERE status = ? AND notify_user = 1";
 	private static final String SQL_QUERY_FIND_FROM_FILTER = "SELECT gc.recipient_email, gc.status FROM greetings_card as gc LEFT JOIN greetings_card_template as gct ON ( gc.id_gct = gct.id_gct ) ";
 	private static final String SQL_QUERY_COUNT_CARDS = "SELECT COUNT(id_gc) FROM greetings_card as gc ";
 	private static final String SQL_QUERY_COUNT_CARDS_DOMAIN_NAME = "SELECT COUNT(id_gc), domain_name FROM greetings_card as gc ";
@@ -100,17 +100,19 @@ public final class GreetingsCardDAO implements IGreetingsCardDAO
 
 		daoUtil.setString( 1, greetingsCard.getId( ) );
 		daoUtil.setString( 2, greetingsCard.getSenderName( ) );
-		daoUtil.setString( 3, greetingsCard.getSenderEmail( ) );
-		daoUtil.setString( 4, greetingsCard.getRecipientEmail( ) );
-		daoUtil.setString( 5, greetingsCard.getMessage( ) );
-		daoUtil.setString( 6, greetingsCard.getMessage2( ) );
-		daoUtil.setDate( 7, greetingsCard.getDate( ) );
-		daoUtil.setString( 8, greetingsCard.getSenderIp( ) );
-		daoUtil.setInt( 9, greetingsCard.getIdGCT( ) );
-		daoUtil.setInt( 10, greetingsCard.getStatus( ) );
-		daoUtil.setBoolean( 11, greetingsCard.isCopy( ) );
-		daoUtil.setBoolean( 12, greetingsCard.getNotifySender( ) );
-		daoUtil.setString( 13, greetingsCard.getDomainName( ) );
+		daoUtil.setString( 3, greetingsCard.getSenderFirstName( ) );
+		daoUtil.setString( 4, greetingsCard.getSenderDirection( ) );
+		daoUtil.setString( 5, greetingsCard.getSenderEmail( ) );
+		daoUtil.setString( 6, greetingsCard.getRecipientEmail( ) );
+		daoUtil.setString( 7, greetingsCard.getMessage( ) );
+		daoUtil.setString( 8, greetingsCard.getMessage2( ) );
+		daoUtil.setDate( 9, greetingsCard.getDate( ) );
+		daoUtil.setString( 10, greetingsCard.getSenderIp( ) );
+		daoUtil.setInt( 11, greetingsCard.getIdGCT( ) );
+		daoUtil.setInt( 12, greetingsCard.getStatus( ) );
+		daoUtil.setBoolean( 13, greetingsCard.isCopy( ) );
+		daoUtil.setBoolean( 14, greetingsCard.getNotifySender( ) );
+		daoUtil.setString( 15, greetingsCard.getDomainName( ) );
 
 		daoUtil.executeUpdate( );
 		daoUtil.free( );
@@ -167,15 +169,17 @@ public final class GreetingsCardDAO implements IGreetingsCardDAO
 		{
 			greetingsCard.setId( daoUtil.getString( 1 ) );
 			greetingsCard.setSenderName( daoUtil.getString( 2 ) );
-			greetingsCard.setSenderEmail( daoUtil.getString( 3 ) );
-			greetingsCard.setRecipientEmail( daoUtil.getString( 4 ) );
-			greetingsCard.setMessage( daoUtil.getString( 5 ) );
-			greetingsCard.setMessage2( daoUtil.getString( 6 ) );
-			greetingsCard.setDate( daoUtil.getDate( 7 ) );
-			greetingsCard.setIdGCT( daoUtil.getInt( 8 ) );
-			greetingsCard.setStatus( daoUtil.getInt( 9 ) );
-			greetingsCard.setCopy( daoUtil.getBoolean( 10 ) );
-			greetingsCard.setNotifySender( daoUtil.getBoolean( 11 ) );
+			greetingsCard.setSenderFirstName( daoUtil.getString( 3 ) );
+			greetingsCard.setSenderDirection( daoUtil.getString( 4 ) );
+			greetingsCard.setSenderEmail( daoUtil.getString( 5 ) );
+			greetingsCard.setRecipientEmail( daoUtil.getString( 6 ) );
+			greetingsCard.setMessage( daoUtil.getString( 7 ) );
+			greetingsCard.setMessage2( daoUtil.getString( 8 ) );
+			greetingsCard.setDate( daoUtil.getDate( 9 ) );
+			greetingsCard.setIdGCT( daoUtil.getInt( 10 ) );
+			greetingsCard.setStatus( daoUtil.getInt( 11 ) );
+			greetingsCard.setCopy( daoUtil.getBoolean( 12 ) );
+			greetingsCard.setNotifySender( daoUtil.getBoolean( 13 ) );
 		}
 
 		daoUtil.free( );
@@ -193,18 +197,20 @@ public final class GreetingsCardDAO implements IGreetingsCardDAO
 
 		daoUtil.setString( 1, greetingsCard.getId( ) );
 		daoUtil.setString( 2, greetingsCard.getSenderName( ) );
-		daoUtil.setString( 3, greetingsCard.getSenderEmail( ) );
-		daoUtil.setString( 4, greetingsCard.getRecipientEmail( ) );
-		daoUtil.setString( 5, greetingsCard.getMessage( ) );
-		daoUtil.setString( 6, greetingsCard.getMessage2( ) );
-		daoUtil.setDate( 7, greetingsCard.getDate( ) );
-		daoUtil.setInt( 8, greetingsCard.getIdGCT( ) );
-		daoUtil.setString( 9, greetingsCard.getSenderIp( ) );
-		daoUtil.setInt( 10, greetingsCard.getStatus( ) );
-		daoUtil.setBoolean( 11, greetingsCard.isCopy( ) );
-		daoUtil.setBoolean( 12, greetingsCard.getNotifySender( ) );
-		daoUtil.setString( 13, greetingsCard.getDomainName( ) );
-		daoUtil.setString( 14, greetingsCard.getId( ) );
+		daoUtil.setString( 3, greetingsCard.getSenderFirstName( ) );
+		daoUtil.setString( 4, greetingsCard.getSenderDirection( ) );
+		daoUtil.setString( 5, greetingsCard.getSenderEmail( ) );
+		daoUtil.setString( 6, greetingsCard.getRecipientEmail( ) );
+		daoUtil.setString( 7, greetingsCard.getMessage( ) );
+		daoUtil.setString( 8, greetingsCard.getMessage2( ) );
+		daoUtil.setDate( 9, greetingsCard.getDate( ) );
+		daoUtil.setInt( 10, greetingsCard.getIdGCT( ) );
+		daoUtil.setString( 11, greetingsCard.getSenderIp( ) );
+		daoUtil.setInt( 12, greetingsCard.getStatus( ) );
+		daoUtil.setBoolean( 13, greetingsCard.isCopy( ) );
+		daoUtil.setBoolean( 14, greetingsCard.getNotifySender( ) );
+		daoUtil.setString( 15, greetingsCard.getDomainName( ) );
+		daoUtil.setString( 16, greetingsCard.getId( ) );
 
 		daoUtil.executeUpdate( );
 		daoUtil.free( );
@@ -277,15 +283,17 @@ public final class GreetingsCardDAO implements IGreetingsCardDAO
 			GreetingsCard greetingsCard = new GreetingsCard( );
 			greetingsCard.setId( daoUtil.getString( 1 ) );
 			greetingsCard.setSenderName( daoUtil.getString( 2 ) );
-			greetingsCard.setSenderEmail( daoUtil.getString( 3 ) );
-			greetingsCard.setRecipientEmail( daoUtil.getString( 4 ) );
-			greetingsCard.setMessage( daoUtil.getString( 5 ) );
-			greetingsCard.setMessage2( daoUtil.getString( 6 ) );
-			greetingsCard.setDate( daoUtil.getDate( 7 ) );
-			greetingsCard.setIdGCT( daoUtil.getInt( 8 ) );
-			greetingsCard.setStatus( daoUtil.getInt( 9 ) );
-			greetingsCard.setCopy( daoUtil.getBoolean( 10 ) );
-			greetingsCard.setNotifySender( daoUtil.getBoolean( 11 ) );
+			greetingsCard.setSenderFirstName( daoUtil.getString( 3 ) );
+			greetingsCard.setSenderDirection( daoUtil.getString( 4 ) );
+			greetingsCard.setSenderEmail( daoUtil.getString( 5 ) );
+			greetingsCard.setRecipientEmail( daoUtil.getString( 6 ) );
+			greetingsCard.setMessage( daoUtil.getString( 7 ) );
+			greetingsCard.setMessage2( daoUtil.getString( 8 ) );
+			greetingsCard.setDate( daoUtil.getDate( 9 ) );
+			greetingsCard.setIdGCT( daoUtil.getInt( 10 ) );
+			greetingsCard.setStatus( daoUtil.getInt( 11 ) );
+			greetingsCard.setCopy( daoUtil.getBoolean( 12 ) );
+			greetingsCard.setNotifySender( daoUtil.getBoolean( 13 ) );
 			list.add( greetingsCard );
 		}
 
@@ -312,13 +320,15 @@ public final class GreetingsCardDAO implements IGreetingsCardDAO
 			GreetingsCard greetingsCard = new GreetingsCard( );
 			greetingsCard.setId( daoUtil.getString( 1 ) );
 			greetingsCard.setSenderName( daoUtil.getString( 2 ) );
-			greetingsCard.setSenderEmail( daoUtil.getString( 3 ) );
-			greetingsCard.setRecipientEmail( daoUtil.getString( 4 ) );
-			greetingsCard.setDate( daoUtil.getDate( 5 ) );
-			greetingsCard.setIdGCT( daoUtil.getInt( 6 ) );
-			greetingsCard.setStatus( daoUtil.getInt( 7 ) );
-			greetingsCard.setCopy( daoUtil.getBoolean( 8 ) );
-			greetingsCard.setNotifySender( daoUtil.getBoolean( 9 ) );
+			greetingsCard.setSenderFirstName( daoUtil.getString( 3 ) );
+			greetingsCard.setSenderDirection( daoUtil.getString( 4 ) );
+			greetingsCard.setSenderEmail( daoUtil.getString( 5 ) );
+			greetingsCard.setRecipientEmail( daoUtil.getString( 6 ) );
+			greetingsCard.setDate( daoUtil.getDate( 7 ) );
+			greetingsCard.setIdGCT( daoUtil.getInt( 8 ) );
+			greetingsCard.setStatus( daoUtil.getInt( 9 ) );
+			greetingsCard.setCopy( daoUtil.getBoolean( 10 ) );
+			greetingsCard.setNotifySender( daoUtil.getBoolean( 11 ) );
 			list.add( greetingsCard );
 		}
 
@@ -529,15 +539,17 @@ public final class GreetingsCardDAO implements IGreetingsCardDAO
 			GreetingsCard greetingsCard = new GreetingsCard( );
 			greetingsCard.setId( daoUtil.getString( 1 ) );
 			greetingsCard.setSenderName( daoUtil.getString( 2 ) );
-			greetingsCard.setSenderEmail( daoUtil.getString( 3 ) );
-			greetingsCard.setRecipientEmail( daoUtil.getString( 4 ) );
-			greetingsCard.setMessage( daoUtil.getString( 5 ) );
-			greetingsCard.setMessage2( daoUtil.getString( 6 ) );
-			greetingsCard.setDate( daoUtil.getDate( 7 ) );
-			greetingsCard.setIdGCT( daoUtil.getInt( 8 ) );
-			greetingsCard.setStatus( daoUtil.getInt( 9 ) );
-			greetingsCard.setCopy( daoUtil.getBoolean( 10 ) );
-			greetingsCard.setNotifySender( daoUtil.getBoolean( 11 ) );
+			greetingsCard.setSenderFirstName( daoUtil.getString( 3 ) );
+			greetingsCard.setSenderDirection( daoUtil.getString( 4 ) );
+			greetingsCard.setSenderEmail( daoUtil.getString( 5 ) );
+			greetingsCard.setRecipientEmail( daoUtil.getString( 6 ) );
+			greetingsCard.setMessage( daoUtil.getString( 7 ) );
+			greetingsCard.setMessage2( daoUtil.getString( 8 ) );
+			greetingsCard.setDate( daoUtil.getDate( 9 ) );
+			greetingsCard.setIdGCT( daoUtil.getInt( 10 ) );
+			greetingsCard.setStatus( daoUtil.getInt( 11 ) );
+			greetingsCard.setCopy( daoUtil.getBoolean( 12 ) );
+			greetingsCard.setNotifySender( daoUtil.getBoolean( 13 ) );
 			list.add( greetingsCard );
 		}
 		daoUtil.free( );
@@ -622,13 +634,15 @@ public final class GreetingsCardDAO implements IGreetingsCardDAO
 			GreetingsCard greetingsCard = new GreetingsCard( );
 			greetingsCard.setId( daoUtil.getString( 1 ) );
 			greetingsCard.setSenderName( daoUtil.getString( 2 ) );
-			greetingsCard.setSenderEmail( daoUtil.getString( 3 ) );
-			greetingsCard.setRecipientEmail( daoUtil.getString( 4 ) );
-			greetingsCard.setDate( daoUtil.getDate( 5 ) );
-			greetingsCard.setIdGCT( daoUtil.getInt( 6 ) );
-			greetingsCard.setStatus( daoUtil.getInt( 7 ) );
-			greetingsCard.setCopy( daoUtil.getBoolean( 8 ) );
-			greetingsCard.setNotifySender( daoUtil.getBoolean( 9 ) );
+			greetingsCard.setSenderFirstName( daoUtil.getString( 3 ) );
+			greetingsCard.setSenderDirection( daoUtil.getString( 4 ) );
+			greetingsCard.setSenderEmail( daoUtil.getString( 5 ) );
+			greetingsCard.setRecipientEmail( daoUtil.getString( 6 ) );
+			greetingsCard.setDate( daoUtil.getDate( 7 ) );
+			greetingsCard.setIdGCT( daoUtil.getInt( 8 ) );
+			greetingsCard.setStatus( daoUtil.getInt( 9 ) );
+			greetingsCard.setCopy( daoUtil.getBoolean( 10 ) );
+			greetingsCard.setNotifySender( daoUtil.getBoolean( 11 ) );
 			list.add( greetingsCard );
 		}
 

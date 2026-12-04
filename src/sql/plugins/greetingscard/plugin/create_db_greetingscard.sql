@@ -9,7 +9,7 @@ CREATE TABLE greetings_card_template
 	height int,
 	width int,
 	status TINYINT DEFAULT '0' NOT NULL,
-	object_email VARCHAR(30),
+	object_email VARCHAR(255),
 	workgroup_key VARCHAR(50) DEFAULT NULL,
 	PRIMARY KEY (id_gct)
 );
@@ -22,6 +22,8 @@ CREATE TABLE greetings_card
 (
 	id_gc VARCHAR(32) NOT NULL,
 	sender_name VARCHAR(80) DEFAULT '' NOT NULL,
+	sender_firstname VARCHAR(255) DEFAULT '' NOT NULL,
+	sender_direction VARCHAR(255) DEFAULT '' NOT NULL,
 	sender_email VARCHAR(80) NOT NULL,
 	recipient_email VARCHAR(255) NOT NULL,
 	message text NOT NULL,

@@ -89,6 +89,8 @@ public class GreetingsCardApp extends MVCApplication
 	private static final String MARK_MESSAGE2 = "message2";
 	private static final String MARK_MAIL_COPY = "mail_copy";
 	private static final String MARK_SENDER_NAME = "sender_name";
+	private static final String MARK_SENDER_FIRSTNAME = "sender_firstname";
+	private static final String MARK_SENDER_DIRECTION = "sender_direction";
 	private static final String MARK_SENDER_EMAIL = "sender_email";
 	private static final String MARK_EMAIL_SENDED = "sended_email";
 	private static final String PARAM_ACTION = "action";
@@ -101,6 +103,8 @@ public class GreetingsCardApp extends MVCApplication
 	private static final String PARAM_SENDER_EMAIL = "sender_email";
 	private static final String PARAM_RECIPIENT_EMAIL = "recipient_email";
 	private static final String PARAM_SENDER_NAME = "sender_name";
+	private static final String PARAM_SENDER_FIRSTNAME = "sender_firstname";
+	private static final String PARAM_SENDER_DIRECTION = "sender_direction";
 	private static final String PARAM_NOTIFY_USER = "notify_user";
 	private static final String PARAM_VIEW_HTML_CARD = "view_html_card";
 	private static final String PARAM_MAIL_CARD = "mail_card";
@@ -121,6 +125,7 @@ public class GreetingsCardApp extends MVCApplication
 	private static final String PROPERTY_CHAIN_MAIL_MALFORMED = "greetingscard.siteMessage.error.mail";
 	private static final String PROPERTY_ERROR_MESSAGE = "greetingscard.siteMessage.error.title";
 	private static final String PROPERTY_COPY_OF = "greetingscard.label.copyof";
+	private static final String PROPERTY_DEFAULT_EMAIL_SENDER = "greetingscard.default.email.sender";
 	private static final String ADDING_MAILING_LIST_REC_MESSAGE = "greetingscard.mainling_list_recipient.message";
 	private static final String CHECKBOX_ON = "on";
 	private static final String POINT_HTML = ".html";
@@ -288,6 +293,8 @@ public class GreetingsCardApp extends MVCApplication
 		model.put( MARK_MESSAGE, greetingsCard.getMessage( ) );
 		model.put( MARK_MESSAGE2, greetingsCard.getMessage2( ) );
 		model.put( MARK_SENDER_NAME, greetingsCard.getSenderName( ) );
+		model.put( MARK_SENDER_FIRSTNAME, greetingsCard.getSenderFirstName( ) );
+		model.put( MARK_SENDER_DIRECTION, greetingsCard.getSenderDirection( ) );
 		model.put( MARK_SENDER_EMAIL, greetingsCard.getSenderEmail( ) );
 		model.put( MARK_HEIGHT, greetingsCardTemplate.getHeight( ) );
 		model.put( MARK_WIDTH, greetingsCardTemplate.getWidth( ) );
@@ -418,12 +425,19 @@ public class GreetingsCardApp extends MVCApplication
 		String strMailCopy = request.getParameter( PARAM_MAIL_COPY );
 
 		String strSenderName = request.getParameter( PARAM_SENDER_NAME );
+		String strSenderFirstName = request.getParameter( PARAM_SENDER_FIRSTNAME );
+		String strSenderDirection = request.getParameter( PARAM_SENDER_DIRECTION );
 		String strSenderEmail = request.getParameter( PARAM_SENDER_EMAIL );
 		String strGreetingsCardTemplateId = request.getParameter( PARAM_GREETINGS_CARD_TEMPLATE_ID );
 		String strSenderIp = request.getRemoteAddr( );
 		boolean bNotifyUser = request.getParameter( PARAM_NOTIFY_USER ) != null && request.getParameter( PARAM_NOTIFY_USER ).equals( CHECKBOX_ON );
 
 		int nGreetingsCardTemplateId = Integer.parseInt( strGreetingsCardTemplateId );
+		
+		//Set default email sender
+		if(StringUtils.isEmpty(strSenderEmail)) {
+			strSenderEmail = AppPropertiesService.getProperty(PROPERTY_DEFAULT_EMAIL_SENDER);
+		}
 
 		GreetingsCardTemplate greetingsCardTemplate = GreetingsCardTemplateHome.findByPrimaryKey( nGreetingsCardTemplateId, plugin );
 
@@ -455,6 +469,8 @@ public class GreetingsCardApp extends MVCApplication
 			greetingsCard.setMessage( strMessage );
 			greetingsCard.setMessage2( strMessage2 );
 			greetingsCard.setSenderName( strSenderName );
+			greetingsCard.setSenderFirstName( strSenderFirstName );
+			greetingsCard.setSenderDirection( strSenderDirection );
 			greetingsCard.setSenderEmail( strSenderEmail );
 			greetingsCard.setDate( dateToday );
 			greetingsCard.setSenderIp( strSenderIp );
@@ -488,6 +504,9 @@ public class GreetingsCardApp extends MVCApplication
 			model.put( MARK_VIEW_HTML_CARD_FROM_INTERNET, urlToViewHtmlCardFromInternet.getUrl( ) );
 			
 			model.put( MARK_SENDER_NAME, greetingsCard.getSenderName( ) );
+			model.put( MARK_SENDER_FIRSTNAME, greetingsCard.getSenderFirstName( ) );
+			model.put( MARK_SENDER_DIRECTION, greetingsCard.getSenderDirection( ) );
+			model.put( MARK_MESSAGE, greetingsCard.getMessage() );
 			model.put( MARK_PORTAL_URL, strBaseUrl );
 			model.put( MARK_PLUGIN_NAME, plugin.getName( ) );
 			model.put( MARK_GC_ID, greetingsCard.getId( ) );
@@ -496,8 +515,14 @@ public class GreetingsCardApp extends MVCApplication
 			String strPathGreetingsCardTemplates = AppPropertiesService.getProperty( PROPERTY_PATH_GREETINGS_CARD_TEMPLATES );
 			HtmlTemplate tMail = AppTemplateService.getTemplate( PATH_SEPARATOR + "skin"  + PATH_SEPARATOR + strPathGreetingsCardTemplates + PATH_SEPARATOR + strNewDirectoryName + PATH_SEPARATOR + PARAM_MAIL_CARD + UNDERSCORE + greetingsCard.getIdGCT( ) + POINT_HTML, getLocale( request ), model );
 			strMail = tMail.getHtml( );
-
-			MailService.sendMailHtml( null, null, strRecipient, strSenderName, strSenderEmail, strSubject, strMail );
+			
+			// Replace sender placeholders with their corresponding values
+			strSubject = strSubject.replace("{sender_name}", capitalize(greetingsCard.getSenderName( )))
+	                 .replace("{sender_firstname}", capitalize(greetingsCard.getSenderFirstName( )));
+			
+			String strSender = strSenderFirstName + " " + strSenderName;
+			
+			MailService.sendMailHtml( null, null, strRecipient, strSender, strSenderEmail, strSubject, strMail );
 
 			// Template for copy
 			if ( ( strMailCopy != null ) && !strMailCopy.equals( EMPTY_STRING ) && strMailCopy.equals( CHECKBOX_ON ) )
@@ -534,6 +559,13 @@ public class GreetingsCardApp extends MVCApplication
 		}
 
 		return getCreateHTMLGreetingsCard( request, plugin );
+	}
+	
+	private String capitalize(String value) {
+	    if (value == null || value.isEmpty()) {
+	        return value;
+	    }
+	    return value.substring(0, 1).toUpperCase() + value.substring(1);
 	}
 
 	/**
