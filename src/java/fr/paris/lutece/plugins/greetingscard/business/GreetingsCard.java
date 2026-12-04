@@ -61,6 +61,8 @@ public class GreetingsCard
 	private static final String TAG_IS_COPY = "is-copy";
 	private String _strIdGC;
 	private String _strSenderName;
+	private String _strSenderFirstName;
+	private String _strSenderDirection;
 	private String _strSenderIp;
 	private String _strSenderEmail;
 	private String _strRecipientEmail;
@@ -113,6 +115,34 @@ public class GreetingsCard
 	public void setSenderName( String strSenderName )
 	{
 		_strSenderName = strSenderName;
+	}
+
+	/**
+	 * @return the _strSenderFirstName
+	 */
+	public String getSenderFirstName() {
+		return _strSenderFirstName;
+	}
+
+	/**
+	 * @param strSenderFirstName the _strSenderFirstName to set
+	 */
+	public void setSenderFirstName(String strSenderFirstName) {
+		this._strSenderFirstName = strSenderFirstName;
+	}
+
+	/**
+	 * @return the _strSenderDirection
+	 */
+	public String getSenderDirection() {
+		return _strSenderDirection;
+	}
+
+	/**
+	 * @param strSenderDirection the _strSenderDirection to set
+	 */
+	public void setSenderDirection(String strSenderDirection) {
+		this._strSenderDirection = strSenderDirection;
 	}
 
 	/**
